@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Sistem Presensi & Nilai - MAN 2 Tasikmalaya</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:#f1f5f9;color:#1e293b;min-height:100vh;padding-bottom:110px}
+    .header{background:linear-gradient(135deg,#1e3a8a 0%,#312e81 50%,#4c1d95 100%);color:#fff;position:sticky;top:0;z-index:30;box-shadow:0 4px 24px rgba(30,58,138,.35);padding:14px 16px 12px}
+    .header-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+    .header h1{font-size:1.1rem;font-weight:800;letter-spacing:-.02em;line-height:1.25}
+    .header .subtitle{font-size:.7rem;opacity:.9;margin-top:2px;font-weight:500}
+    .header .guru{font-size:.75rem;opacity:.95;margin-top:3px;font-weight:600}
+    .header-actions{display:flex;gap:6px;flex-shrink:0}
+    .btn-header{background:rgba(255,255,255,.18);border:none;color:#fff;padding:7px 10px;border-radius:10px;font-size:.75rem;font-weight:600;display:flex;align-items:center;gap:5px;cursor:pointer}
+    .btn-header:active{transform:scale(.96)}
+    select#kelasSelect{width:100%;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:11px;padding:9px 12px;font-size:.88rem;font-weight:600;outline:none}
+    select#kelasSelect option{color:#1e293b}
+    main{max-width:480px;margin:0 auto;padding:14px}
+    .card{background:#fff;border-radius:14px;padding:14px;margin-bottom:10px;box-shadow:0 1px 4px rgba(0,0,0,.04);border:1px solid #e2e8f0}
+    label.small{display:block;font-size:.68rem;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:.04em;margin-bottom:5px}
+    input[type=date],input[type=text],input[type=number]{width:100%;border:1px solid #e2e8f0;border-radius:10px;padding:9px 11px;font-size:.95rem;outline:none;font-family:inherit}
+    input:focus{border-color:#4f46e5;box-shadow:0 0 0 3px rgba(79,70,229,.12)}
+    .status-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+    .status-btn{padding:9px 2px;border-radius:10px;font-size:.72rem;font-weight:700;border:none;cursor:pointer;transition:all .15s}
+    .status-btn.active{transform:scale(1.04);box-shadow:0 3px 10px rgba(0,0,0,.12)}
+    .bg-green-soft{background:#ecfdf5;color:#047857}.bg-green-solid{background:#10b981;color:#fff}
+    .bg-blue-soft{background:#f0f9ff;color:#0369a1}.bg-blue-solid{background:#0ea5e9;color:#fff}
+    .bg-amber-soft{background:#fffbeb;color:#b45309}.bg-amber-solid{background:#f59e0b;color:#fff}
+    .bg-red-soft{background:#fff1f2;color:#be123c}.bg-red-solid{background:#f43f5e;color:#fff}
+    .btn-primary{width:100%;margin-top:14px;padding:13px;border:none;border-radius:14px;font-size:.95rem;font-weight:700;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+    .btn-primary:active{transform:scale(.98)}
+    .btn-indigo{background:#4f46e5;box-shadow:0 4px 14px rgba(79,70,229,.3)}
+    .btn-violet{background:#7c3aed;box-shadow:0 4px 14px rgba(124,58,237,.3)}
+    .btn-reset-all{background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;box-shadow:none;margin-top:0;margin-bottom:12px}
+    .num-circle{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;flex-shrink:0}
+    .bg-indigo-soft{background:#e0e7ff;color:#4338ca}.bg-violet-soft{background:#ede9fe;color:#6d28d9}.bg-slate-soft{background:#f1f5f9;color:#475569}
+    .student-name{font-weight:600;font-size:.9rem;line-height:1.3}
+    .nilai-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .nilai-grid label{font-size:.62rem;font-weight:600;color:#94a3b8;text-transform:uppercase}
+    .nilai-grid input{margin-top:2px;padding:7px 9px;font-size:.9rem}
+    .nilai-full{grid-column:1/-1}
+    .score-display{text-align:right}.score-display .nilai{font-size:1.2rem;font-weight:800}.score-display .predikat{font-size:.65rem;font-weight:700;color:#94a3b8}
+    .text-green{color:#059669}.text-amber{color:#d97706}.text-red{color:#e11d48}
+    .info-box{background:#f0f9ff;border:1px solid #bae6fd;border-radius:12px;padding:11px 13px;font-size:.8rem;color:#0c4a6e;margin-bottom:12px;line-height:1.45}
+    .btn-reset-one{background:none;border:none;color:#f43f5e;font-size:.78rem;font-weight:600;cursor:pointer;padding:4px 8px;border-radius:6px}
+    .btn-reset-one:active{background:#fff1f2}
+    .murid-item{display:flex;align-items:center;justify-content:space-between;background:#fff;border-radius:12px;padding:11px 13px;margin-bottom:7px;border:1px solid #e2e8f0}
+    .btn-delete{background:none;border:none;color:#fb7185;padding:7px;cursor:pointer;font-size:.95rem}
+    .add-row{display:flex;gap:8px}
+    .btn-add{width:46px;background:#4f46e5;color:#fff;border:none;border-radius:11px;font-size:1.15rem;cursor:pointer;display:flex;align-items:center;justify-content:center}
+    .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+    .stat-card{background:#fff;border-radius:14px;padding:14px;text-align:center;border:1px solid #e2e8f0}
+    .stat-card .num{font-size:1.7rem;font-weight:800}.stat-card .label{font-size:.68rem;font-weight:600;color:#64748b;margin-top:2px}
+    .kehadiran-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;text-align:center;font-size:.72rem}
+    .kehadiran-item{border-radius:11px;padding:9px 3px}.kehadiran-item .n{font-size:1.15rem;font-weight:700}
+    .rank-item{display:flex;align-items:center;gap:11px;background:#fff;border-radius:12px;padding:11px 13px;margin-bottom:7px;border:1px solid #e2e8f0}
+    .rank-num{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:700;flex-shrink:0}
+    .rank-top{background:#4f46e5;color:#fff}.rank-normal{background:#f1f5f9;color:#475569}
+    .tab-content{display:none}.tab-content.active{display:block}
+    .bottom-nav{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.97);backdrop-filter:blur(12px);border-top:1px solid #e2e8f0;z-index:40;padding:6px 0 4px}
+    .nav-inner{max-width:480px;margin:0 auto;display:flex;justify-content:space-around}
+    .nav-btn{display:flex;flex-direction:column;align-items:center;background:none;border:none;color:#94a3b8;padding:5px 8px;cursor:pointer;font-size:.65rem}
+    .nav-btn i{font-size:1.15rem;margin-bottom:2px}.nav-btn.active{color:#4f46e5;font-weight:600}
+    .app-footer{text-align:center;padding:16px 12px 8px;font-size:.7rem;color:#64748b;line-height:1.5}
+    .app-footer strong{color:#334155}
+    .tech-badge{display:inline-block;background:#e0e7ff;color:#3730a3;font-size:.62rem;font-weight:600;padding:2px 8px;border-radius:99px;margin-top:4px}
+    .empty{text-align:center;padding:40px 16px;color:#94a3b8}.empty i{font-size:2.3rem;margin-bottom:10px;display:block}
+    .flex-between{display:flex;justify-content:space-between;align-items:center}
+    .flex-center{display:flex;align-items:center;gap:9px}
+    /* Jadwal */
+    .jadwal-card{background:#fff;border-radius:14px;padding:14px;margin-bottom:10px;border:1px solid #e2e8f0;border-left:4px solid #4f46e5}
+    .jadwal-card.libur{border-left-color:#94a3b8;opacity:.85}
+    .jadwal-hari{font-weight:800;font-size:.95rem;color:#1e3a8a;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between}
+    .jadwal-hari .badge{font-size:.65rem;background:#e0e7ff;color:#3730a3;padding:2px 8px;border-radius:99px;font-weight:600}
+    .jadwal-item{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #f1f5f9;font-size:.85rem}
+    .jadwal-item:last-child{border-bottom:none}
+    .jadwal-jam{font-weight:700;color:#4f46e5;min-width:95px}
+    .jadwal-kelas{font-weight:700;background:#eef2ff;color:#4338ca;padding:3px 10px;border-radius:8px;font-size:.8rem}
+    .jadwal-mapel{font-size:.72rem;color:#64748b;margin-top:2px}
+    .btn-alarm{background:#4f46e5;color:#fff;border:none;padding:12px 16px;border-radius:12px;font-weight:600;font-size:.88rem;cursor:pointer;width:100%;margin-top:8px;display:flex;align-items:center;justify-content:center;gap:8px}
+    .btn-alarm:active{transform:scale(.98)}
+    .section-title{font-weight:700;font-size:.9rem;margin:16px 0 8px;color:#1e3a8a}
+    .kalender-item{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid #f1f5f9}
+    .kalender-item:last-child{border-bottom:none}
+    .kalender-date{min-width:90px;font-weight:700;font-size:.8rem;color:#4f46e5;line-height:1.3}
+    .kalender-desc{font-size:.84rem;line-height:1.4}
+    .kalender-tag{display:inline-block;font-size:.62rem;font-weight:600;padding:2px 7px;border-radius:6px;margin-top:3px}
+    .tag-libur{background:#fef2f2;color:#b91c1c}
+    .tag-ujian{background:#fef3c7;color:#92400e}
+    .tag-awal{background:#ecfdf5;color:#047857}
+    .tag-kegiatan{background:#e0e7ff;color:#3730a3}
+    @media print{body{background:#fff;padding:0}.header,.bottom-nav,.btn-primary,.btn-header,.nav-btn,.btn-reset-all,.btn-reset-one,.app-footer,.btn-alarm{display:none!important}main{max-width:100%;padding:10px}.card{break-inside:avoid;box-shadow:none;border:1px solid #cbd5e1}}
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header-top">
+      <div>
+        <h1>Sistem Presensi & Nilai Murid</h1>
+        <div class="subtitle">MAN 2 Tasikmalaya • Bahasa Indonesia</div>
+        <div class="guru">Guru: Arie Sujatmika, M.Pd. (Kode 35)</div>
+      </div>
+      <div class="header-actions">
+        <button class="btn-header" onclick="exportExcel()" title="Simpan Excel"><i class="fas fa-file-excel"></i></button>
+        <button class="btn-header" onclick="window.print()" title="Print / PDF"><i class="fas fa-print"></i></button>
+      </div>
+    </div>
+    <select id="kelasSelect" onchange="gantiKelas()">
+      <option value="X7">X-7</option>
+      <option value="X8">X-8</option>
+      <option value="X9">X-9</option>
+      <option value="X10">X-10</option>
+      <option value="X11">X-11</option>
+      <option value="X16">X-16</option>
+      <option value="X17">X-17</option>
+    </select>
+  </header>
+
+  <main>
+    <!-- TAB PRESENSI -->
+    <div id="tab-absensi" class="tab-content active">
+      <div class="card">
+        <label class="small">Tanggal</label>
+        <input type="date" id="tanggal" />
+      </div>
+      <div id="absensiList"></div>
+      <button class="btn-primary btn-indigo" onclick="simpanAbsensi()"><i class="fas fa-save"></i> Simpan Presensi</button>
+    </div>
+
+    <!-- TAB NILAI -->
+    <div id="tab-nilai" class="tab-content">
+      <div class="info-box">
+        <strong>Bobot Penilaian:</strong><br>
+        Kehadiran 10% • Nilai Harian 15% • Tugas 20% • UH 20% • ASAS 15% • ASAT 20%
+      </div>
+      <button class="btn-primary btn-reset-all" onclick="resetSemuaNilai()"><i class="fas fa-undo-alt"></i> Reset Semua Nilai Kelas Ini</button>
+      <div id="nilaiList"></div>
+      <button class="btn-primary btn-violet" onclick="simpanNilai()"><i class="fas fa-save"></i> Simpan Semua Nilai</button>
+    </div>
+
+    <!-- TAB MURID -->
+    <div id="tab-murid" class="tab-content">
+      <div class="card">
+        <label class="small">Tambah Murid Baru</label>
+        <div class="add-row">
+          <input type="text" id="namaBaru" placeholder="Nama lengkap murid..." />
+          <button class="btn-add" onclick="tambahMurid()"><i class="fas fa-plus"></i></button>
+        </div>
+      </div>
+      <div id="listMurid"></div>
+    </div>
+
+    <!-- TAB REKAP -->
+    <div id="tab-rekap" class="tab-content">
+      <div id="rekapContent"></div>
+    </div>
+
+    <!-- TAB JADWAL MENGAJAR (SUDAH DIPERBAIKI) -->
+    <div id="tab-jadwal" class="tab-content">
+      <div class="info-box">
+        <strong>Jadwal Mengajar Arie Sujatmika, M.Pd.</strong><br>
+        Kode Guru: 35 • Bahasa Indonesia<br>
+        Semester Ganjil Tahun Pelajaran 2026/2027
+      </div>
+
+      <button class="btn-alarm" onclick="aktifkanAlarm()">
+        <i class="fas fa-bell"></i> Aktifkan Pengingat Jadwal
+      </button>
+
+      <!-- Senin -->
+      <div class="jadwal-card libur" style="margin-top:14px">
+        <div class="jadwal-hari">Senin <span class="badge">Libur</span></div>
+        <div style="color:#94a3b8;font-size:.85rem;padding:6px 0">Tidak ada jadwal mengajar</div>
+      </div>
+
+      <!-- Selasa -->
+      <div class="jadwal-card">
+        <div class="jadwal-hari">Selasa <span class="badge">2 Kelas</span></div>
+        <div class="jadwal-item">
+          <div>
+            <div class="jadwal-jam">08.20 – 09.40</div>
+            <div class="jadwal-mapel">Bahasa Indonesia</div>
+          </div>
+          <div class="jadwal-kelas">X-8</div>
+        </div>
+        <div class="jadwal-item">
+          <div>
+            <div class="jadwal-jam">11.20 – 13.10</div>
+            <div class="jadwal-mapel">Bahasa Indonesia</div>
+          </div>
+          <div class="jadwal-kelas">X-16</div>
+        </div>
+      </div>
+
+      <!-- Rabu -->
+      <div class="jadwal-card">
+        <div class="jadwal-hari">Rabu <span class="badge">3 Kelas</span></div>
+        <div class="jadwal-item">
+          <div>
+            <div class="jadwal-jam">07.00 – 08.20</div>
+            <div class="jadwal-mapel">Bahasa Indonesia</div>
+          </div>
+          <div class="jadwal-kelas">X-17</div>
+        </div>
+        <div class="jadwal-item">
+          <div>
+            <div class="jadwal-jam">08.20 – 09.40</div>
+            <div class="jadwal-mapel">Bahasa Indonesia</div>
+          </div>
+          <div class="jadwal-kelas">X-7</div>
+        </div>
+        <div class="jadwal-item">
+          <div>
+            <div class="jadwal-jam">10.40 – 12.00</div>
+            <div class="jadwal-mapel">Bahasa Indonesia</div>
+          </div>
+          <div class="jadwal-kelas">X-11</div>
+        </div>
+      </div>
+
+      <!-- Kamis -->
+      <div class="jadwal-card">
+        <div class="jadwal-hari">Kamis <span class="badge">2 Kelas</span></div>
+        <div class="jadwal-item">
+          <div>
+            <div class="jadwal-jam">08.20 – 09.40</div>
+            <div class="jadwal-mapel">Bahasa Indonesia</div>
+          </div>
+          <div class="jadwal-kelas">X-10</div>
+        </div>
+        <div class="jadwal-item">
+          <div>
+            <div class="jadwal-jam">10.00 – 11.20</div>
+            <div class="jadwal-mapel">Bahasa Indonesia</div>
+          </div>
+          <div class="jadwal-kelas">X-9</div>
+        </div>
+      </div>
+
+      <!-- Jumat -->
+      <div class="jadwal-card">
+        <div class="jadwal-hari">Jumat <span class="badge">3 Kelas</span></div>
+        <div class="jadwal-item">
+          <div>
+            <div class="jadwal-jam">07.40 – 08.10</div>
+            <div class="jadwal-mapel">Bahasa Indonesia</div>
+          </div>
+          <div class="jadwal-kelas">X-10</div>
+        </div>
+        <div class="jadwal-item">
+          <div>
+            <div class="jadwal-jam">08.40 – 09.40</div>
+            <div class="jadwal-mapel">Bahasa Indonesia</div>
+          </div>
+          <div class="jadwal-kelas">X-16</div>
+        </div>
+        <div class="jadwal-item">
+          <div>
+            <div class="jadwal-jam">10.00 – 11.00</div>
+            <div class="jadwal-mapel">Bahasa Indonesia</div>
+          </div>
+          <div class="jadwal-kelas">X-11</div>
+        </div>
+      </div>
+
+      <!-- Sabtu -->
+      <div class="jadwal-card">
+        <div class="jadwal-hari">Sabtu <span class="badge">4 Kelas</span></div>
+        <div class="jadwal-item">
+          <div>
+            <div class="jadwal-jam">07.00 – 08.00</div>
+            <div class="jadwal-mapel">Bahasa Indonesia</div>
+          </div>
+          <div class="jadwal-kelas">X-17</div>
+        </div>
+        <div class="jadwal-item">
+          <div>
+            <div class="jadwal-jam">08.00 – 09.00</div>
+            <div class="jadwal-mapel">Bahasa Indonesia</div>
+          </div>
+          <div class="jadwal-kelas">X-7</div>
+        </div>
+        <div class="jadwal-item">
+          <div>
+            <div class="jadwal-jam">09.00 – 10.20</div>
+            <div class="jadwal-mapel">Bahasa Indonesia</div>
+          </div>
+          <div class="jadwal-kelas">X-8</div>
+        </div>
+        <div class="jadwal-item">
+          <div>
+            <div class="jadwal-jam">10.20 – 11.20</div>
+            <div class="jadwal-mapel">Bahasa Indonesia</div>
+          </div>
+          <div class="jadwal-kelas">X-9</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:12px;font-size:.78rem;color:#64748b;line-height:1.5">
+        Jadwal sesuai data yang Anda berikan. Pengingat akan muncul 5 menit sebelum jam masuk (jika notifikasi diizinkan dan tab tetap terbuka).
+      </div>
+    </div>
+
+    <!-- TAB KALENDER -->
+    <div id="tab-kalender" class="tab-content">
+      <div class="info-box">
+        <strong>Kalender Pendidikan MAN 2 Tasikmalaya</strong><br>
+        Tahun Pelajaran 2026/2027 • Data Resmi Kaldik
+      </div>
+      <div class="section-title">Semester Ganjil</div>
+      <div class="card">
+        <div class="kalender-item"><div class="kalender-date">1–13 Jul 2026</div><div class="kalender-desc">Libur Akhir Tahun Pelajaran sebelumnya <div class="kalender-tag tag-libur">Libur</div></div></div>
+        <div class="kalender-item"><div class="kalender-date">14 Jul 2026</div><div class="kalender-desc">Hari Pertama Masuk Madrasah TP 2026/2027 <div class="kalender-tag tag-awal">Awal TP</div></div></div>
+        <div class="kalender-item"><div class="kalender-date">14–16 Jul 2026</div><div class="kalender-desc">Rentang Waktu MATAMUDA <div class="kalender-tag tag-kegiatan">Kegiatan</div></div></div>
+        <div class="kalender-item"><div class="kalender-date">17 Agu 2026</div><div class="kalender-desc">HUT Kemerdekaan RI ke-79 <div class="kalender-tag tag-libur">Libur</div></div></div>
+        <div class="kalender-item"><div class="kalender-date">25 Agu 2026</div><div class="kalender-desc">Maulid Nabi Muhammad SAW <div class="kalender-tag tag-libur">Libur</div></div></div>
+        <div class="kalender-item"><div class="kalender-date">26–31 Okt 2026</div><div class="kalender-desc">Pelaksanaan TKA SMA/MA <div class="kalender-tag tag-ujian">Ujian</div></div></div>
+        <div class="kalender-item"><div class="kalender-date">2–7 Nov 2026</div><div class="kalender-desc">Pelaksanaan TKA SMA/MA <div class="kalender-tag tag-ujian">Ujian</div></div></div>
+        <div class="kalender-item"><div class="kalender-date">24 Nov – 5 Des 2026</div><div class="kalender-desc">Rentang ASAS Gasal 2026/2027 <div class="kalender-tag tag-ujian">ASAS</div></div></div>
+        <div class="kalender-item"><div class="kalender-date">7–18 Des 2026</div><div class="kalender-desc">Pengolahan Nilai Raport <div class="kalender-tag tag-kegiatan">Pengolahan</div></div></div>
+        <div class="kalender-item"><div class="kalender-date">19 Des 2026</div><div class="kalender-desc">Penyerahan Laporan Hasil Belajar <div class="kalender-tag tag-kegiatan">Raport</div></div></div>
+        <div class="kalender-item"><div class="kalender-date">21–31 Des 2026</div><div class="kalender-desc">Libur Semester Ganjil <div class="kalender-tag tag-libur">Libur</div></div></div>
+      </div>
+      <div class="section-title">Semester Genap</div>
+      <div class="card">
+        <div class="kalender-item"><div class="kalender-date">1–2 Jan 2027</div><div class="kalender-desc">Libur Tahun Baru + Semester Ganjil <div class="kalender-tag tag-libur">Libur</div></div></div>
+        <div class="kalender-item"><div class="kalender-date">3 Jan 2027</div><div class="kalender-desc">Hari Amal Bakti Kemenag <div class="kalender-tag tag-kegiatan">HAB</div></div></div>
+        <div class="kalender-item"><div class="kalender-date">5 Jan 2027</div><div class="kalender-desc">Isra Mi'raj <div class="kalender-tag tag-libur">Libur</div></div></div>
+        <div class="kalender-item"><div class="kalender-date">6 Feb 2027</div><div class="kalender-desc">Tahun Baru Imlek <div class="kalender-tag tag-libur">Libur</div></div></div>
+        <div class="kalender-item"><div class="kalender-date">8 Feb 2027</div><div class="kalender-desc">Prediksi Awal Ramadhan <div class="kalender-tag tag-libur">Libur</div></div></div>
+        <div class="kalender-item"><div class="kalender-date">6–13 Mar 2027</div><div class="kalender-desc">Prediksi Idul Fitri 1448 H <div class="kalender-tag tag-libur">Libur</div></div></div>
+        <div class="kalender-item"><div class="kalender-date">29 Mar – 10 Apr 2027</div><div class="kalender-desc">Ujian Madrasah Kelas XII <div class="kalender-tag tag-ujian">Ujian</div></div></div>
+        <div class="kalender-item"><div class="kalender-date">24 Mei – 5 Jun 2027</div><div class="kalender-desc">Asesmen Sumatif Akhir Tahun (ASAT) <div class="kalender-tag tag-ujian">ASAT</div></div></div>
+        <div class="kalender-item"><div class="kalender-date">22–30 Jun 2027</div><div class="kalender-desc">Libur Akhir Tahun Pelajaran <div class="kalender-tag tag-libur">Libur</div></div></div>
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="app-footer">
+      <div><strong>Developed by Arie Sujatmika, M.Pd.</strong></div>
+      <div>Sistem Presensi & Penilaian Digital • MAN 2 Tasikmalaya</div>
+      <div class="tech-badge">Offline-First • Local Storage Engine • Progressive Web App Ready</div>
+    </div>
+  </main>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav">
+    <div class="nav-inner">
+      <button class="nav-btn active" data-tab="absensi" onclick="switchTab('absensi')"><i class="fas fa-clipboard-check"></i><span>Presensi</span></button>
+      <button class="nav-btn" data-tab="nilai" onclick="switchTab('nilai')"><i class="fas fa-graduation-cap"></i><span>Nilai</span></button>
+      <button class="nav-btn" data-tab="murid" onclick="switchTab('murid')"><i class="fas fa-users"></i><span>Murid</span></button>
+      <button class="nav-btn" data-tab="jadwal" onclick="switchTab('jadwal')"><i class="fas fa-clock"></i><span>Jadwal</span></button>
+      <button class="nav-btn" data-tab="rekap" onclick="switchTab('rekap')"><i class="fas fa-chart-pie"></i><span>Rekap</span></button>
+      <button class="nav-btn" data-tab="kalender" onclick="switchTab('kalender')"><i class="fas fa-calendar-alt"></i><span>Kalender</span></button>
+    </div>
+  </nav>
+
+  <script>
+    const memoryStore = {};
+    let canUseLocalStorage = false;
+    try { localStorage.setItem('__t','1'); localStorage.removeItem('__t'); canUseLocalStorage = true; } catch(e){}
+    function safeGet(k){ try{ return canUseLocalStorage ? localStorage.getItem(k) : (memoryStore[k]||null); }catch(e){ return memoryStore[k]||null; } }
+    function safeSet(k,v){ try{ if(canUseLocalStorage) localStorage.setItem(k,v); else memoryStore[k]=v; }catch(e){ memoryStore[k]=v; } }
+
+    const DATA_AWAL = {
+      X7:["AGNI MUKAROMAH","AGNIA NAJATUL FUADY","ANGZIL ABDUL BASIT","ARIDANNISA NURCAHYA","BILQIS NUR AISYAH AQILAH","CHUSNIA NUR ZAKIYAH","DESI HERLINA","FARA AKMALIA BILQIS ROSYIDAH","Fauzan Adzima","HANA AULIA UL JANAH","IMAR ABDUL ROPI","IRGI FARID ALFIKRI","KANIA SALSABILA","KESYA NABILA PUTRI","Lina Khoerunnisa","MEGA MUSTIKA LESTARI","MUHAMAD DAFHA ARIZKY","Muhamad Salman Alfarizi","MUHAMMAD ALIF RIFA'I MAULANA","MUHAMMAD RAMDANI ISKANDAR","MUHAMMAD REYVAN ALKANTARA","MUHAMMAD SYAMSUL MA'ARIF","NAILAH HANADIA KUSUMAH","NITA AGNIA","PUTERI PRISCHILLA","QORI AHMAD FAUZI","RAHMA SALWA SALIMAH","RATNA DEWI","RAYA KIRANA RUSTANDI","REGA ALFARIZQI","REZKY MAULANA YUSUP S","SALSA SABILA","SALWA NURAISYAH","SITI KHOERUNNISA","SYIFA QALBI TAZKIA","ZAHRA PUTRI RAMADHANI SUNANDAR"],
+      X8:["AFWA NURFAJRIAH","AGNIYA SYIFA RIANI","AHMAD NUGRAHA","AMIIRA IZZATILLAH","AZKIA DESIANI","CEP RIVAN MOCHAMAD RIDWAN","FAKHRU ARROJI ALMANAFI","FELISA AZ-ZAHRA","GINA SOFIA","HASNA TAHDIDATUL UMAH","IHSAN MULYAWAN","JAHRA FAUZIAH","KHOIRUNNISA AULA RAHMAH","MUHAMAD FARHAN MAULANA","MUHAMAD JILAN AZHAR","MUHAMMAD FAHRY ARDIANSYAH","MUHAMMAD FAKHRI WAHYU PUTRA","MUHAMMAD SIDQI FAHLEFI","MUHAMMAD WILDAN FATUROHMAN","MUTIA SILMI KAFFAH","NAISYAH ALZENA SYAHLA SANJAYA","NAZILA ZANUBA RAMADHANI N. H","NIZAM ZIYANUR RACHMAT","NUR MAULIDAH","PAHMI ABDUL AZIS","RABIYA PUTRI","RAFFA RHADITYA","RIANTI PUTRI HERLIANA","RISWAN BAEHAKI","SAHRUL MUHAMMAD NURFALAH","SENIA SUCI FITRIANI","SILPI MAHMUDAH","SYAHLAA ASHILAH KAIRUN NISA HISANAH","SYAKIRA NADA QUINSHA","WAFI ALIYAHANDAYANI","ZALFARO PUTRA LUQMAN VISSABIL"],
+      X9:["ADI ABDUL LATIF","ADILLA NURRAHMANIA HIDAYAT","AFIA ALWA BILQIS","AGUM AHMAD HAIKAL","AIDHIL PUTRA NOORWENDY","AKBAR LUTVINABIL","ARFI MAULANA MUSLIM","ARYAN AHZA PUTRA","AZ ZAHRA QURROTU'AINI","DALVA AULIA NOOR FAUJIAH","DAVINA AZKA PERMANA","FAHMI NUR FADILAH","FARHAH FAUZIAH","GELIN NURFAZRIN","INAYAH WULANDARI","INTAN SULISTIANTI","KAYLA SAFIRA KURNIAWAN","KEYLA NUR IRPA CANTIKASARI","MUHAMMAD AZMI YUSNI ANGGARA PUTRA","MUHAMMAD FARRIZ MAULANA BANANI","MUHAMMAD PADIL RAMADAN","NAYLA RISQIA GHASSANI","NAZZAR RUDIAWAN","NIA KURNIASIH","NUR AZIZAH APRILIANI","NURUL ALFI ERLIANA","PAHRI JUNIAR HIDAYAT","RAVITA DEWI","RAZKA RADHITYA AL FAARIQ","RIZQI ALFARIZI","SENI OKTAVIA","SHABILA ASH SHIDDIQI","SILVIA MAULIDATUL KAMILAH","SOFA SOFYATUL HUDA","WILDAN FADIL ANANTA","WILDAN NURALMI"],
+      X10:["AGNI SRI RAHAYU","ANANDA VANIA AL ZAHRA","AYESHA RIHADATUL AISY KYTA","CHELSEA ZAHRA TUSSHITA","DAFFA MAHARDIKA PUTRA","DAMAN HURI","DHIYAA ELDIEN FALIH","DINY WULAN DARI","HAIKAL MUHAMMAD ALBAR","HAYFA KHAIRINA MUMTAZ","ILSAFA NUZULIA","KIANDRA FADHLAN KHAIRI","KIKA KINTANI","KIRANA OLIVIA SOMAR","M. PARIDDUDIN","MOHAMMAD FAJRI SAEPUL ULUM","MUHAMAD RAPI NUROHMAN","MUHAMMAD ARIEQ FACHIR","MUHAMMAD PURNAMA RAMADHAN","MUHAMMAD SENDI KURNIA","NADHIRA ZAHRA RAJBIANUR","NADIA NURAHMA","NAPISA TAZKIATUN NAPSI","NASYWA NUR RIHADATTUL AISY","PUJA MAULIDA AZIZAH","PUTRI MULKIA SABRINA","RIDHO ABDI NEGARA","RIKA INDERIASWARI","RISYA TANIA","ROPA MUHAMMAD IMANSYAH","SARIPAH ABDATUL AZIZ","SILVI APRILIANI","SISKA APRILIANI","SITI HARIYAH","YURIKA SITI NURUSSALAM","ZAIDAN FARIS ALZAM"],
+      X11:["AGHNI KHAERANI NUR","AKHDAN MUHAMMAD JIYAAD","ALDI AL ASYARI","ALYA DIANI SAPANA PUTRI","Aqila Mulyatussyahidah","ARYA KURNIAWAN PUTRA","ATHAYA SALSABILA","CAHYADI","EVERRYNA KARISMA BUDIMAN","FAISAL SANI","FANZI FALDANI","FARIDA ARBI FADILAH","FATHIR AHMAD ABISALI","FITRI FITRIYANI","GHIAST FARIS ANDREA","HANA AZRIA","HANUN AINUN","KHANZA MARITZA ABIF","LIVIA RAMADANI","M. ABDILLAH","M.NIZAR RAHMANI","MAULANA MUHAMMAD HUSEN","MAYESTI INTAN AULIA","MUHAMAD ISMAIL HAMJAH","NANDA PRATIWI","NAYLATUL INAYAH","NUR MUFTI MUNJINI","RAINI KELANA HERMAWAN","RIFA FAUZIA","RIVANA HIDAYAT","RUHMA RU'BATUSSA'DIYAH","SARENCIA FAUZIYAH FITRIYANI","SAZKIA SALSABILA","SYALSA AIRA NUGRAHA","ZAHRA SITI AISYAH","ZHACKY ANDISMARA MUHAMMAD NOOR ARSYAD"],
+      X16:["ACHMAD RANDY HEFIANSYAH","AGHNIYA NUR KAMILA","AGIS HASBI RAMADHAN","AGNIA SITI KHOERUNNISA","ANEUZEA AZZAHRA NURKHRITHA","ANINAZWA AULIA","AYUDIA NITA RAMADHANIA","DANIYA MALIYATUL BAROQAH","DIANI SALSABILA FITRI","DIANIDA FAZRIAH","DINA KHOERUNNISA SYAM","ECA ANANDA MUPLIHAH","FADHA TRI KAMAL","FAIRUZ IZDIHAR KHAERY","FRISKA KHAIRUNNIZA","GREYZIA SAKHA MUHAMMAD SABRANI","INTAN NAZILA","MUHAMAD IHSAN AMBARI","MUHAMAD PAIQ SHIDIQ","MUHAMMAD AZZAMUL FIKRY","MUHAMMAD DAFFA RIZKI KUSNADI","MUHAMMAD ZIDAN ZAENURROHMAN","NAISA ZARA NURINAYAH","NAYRA AGUSTI RAMADHANI","NURUL MAULIDA AL AFGHANI","PARDAN IBRAHIM","PUTRI MAULIDIA ROBIATUSSOLIHAH","RAHMA NURHAYATI","RAYYAN SHOPWAN FAKHRURROZI","REGINA ANNASYA TRIHAPSARI","RIHLAH MUQODDASAH","SUKRON ABDUL MALIK","WULAN NUR HANDAYANI","YUSUF ANUGRAH NOOR","ZIHAN NUR AZIZAH","ZULFA FARIISHTA ROSYIDAH ASSALAM"],
+      X17:["ABDA LAKSANA PUTRA MIHARJA","ADELIA ZAHRA ZAKIYATUL UMMAH","AEJMI NUGRAHA","AI DARA DAVINA","AI SITI KHOERUNNISA","ARIF RAHMAN","ARYA MAULANA","ASEP AHMAD MARYADI","AULIYA RAMADHANI","AURELIA BELLA CHESSA SUSANTO","AZKAYRA RIYADHLUL HUSNA","DAFFA DHIYAULHAQ","DARNEL AL FAREZEL","EDRIS MAOLANA YAKDAN","ENDANG CHAERUMAN","FAIZA RAMADHANI","FILDZA GHAISAN RIANSA","HAFSHAH NOOR ZAKIYAH","IMEL MAULIDA FEBRIANTI","MILA FITRIA","MOCH.FADHIL MAULANA","MOH KAFA ISMAIL MUBAROK","MUHAMMAD DZAKWAN","MUHAMMAD IKHZAM AZKA FIRDAUS","NABILA KHOIRUN NISA","NAURA SALSABILA AVRILIA","NINDIYA ALIPA HUMAIRA","RAISSA INDIRA PUTRI IRAWAN","RESKA PUTRI NURHATI SYALMA","SAKTI MAULANA PRIADI","SALMA JANNATUL FAIHA","SALSABILA NURAFIFAH PERMANA","SITI NUR AZIZAH","SOFI SURYATIN","SULIS ROSDIA","WILDAN CAHYA JAENUL ARIF","ZAHRA ULYA ZHAFIRAH"]
+    };
+
+    let currentKelas='X7', students=[], attendance={}, grades={};
+
+    document.addEventListener('DOMContentLoaded',()=>{
+      document.getElementById('tanggal').value=new Date().toISOString().split('T')[0];
+      loadKelas('X7');
+    });
+
+    function loadKelas(kelas){
+      currentKelas=kelas;
+      const raw=safeGet('data_'+kelas);
+      const saved=raw?JSON.parse(raw):null;
+      if(saved&&saved.students){students=saved.students;attendance=saved.attendance||{};grades=saved.grades||{};}
+      else{
+        students=DATA_AWAL[kelas].map((name,i)=>({id:kelas+'_'+i+'_'+Date.now().toString(36),name}));
+        attendance={};grades={};save();
+      }
+      renderAll();
+    }
+    function gantiKelas(){loadKelas(document.getElementById('kelasSelect').value);}
+    function save(){safeSet('data_'+currentKelas,JSON.stringify({students,attendance,grades}));}
+    function renderAll(){renderAbsensi();renderNilai();renderMurid();renderRekap();}
+
+    function renderAbsensi(){
+      const tgl=document.getElementById('tanggal').value;
+      const dataHari=attendance[tgl]||{};
+      const c=document.getElementById('absensiList');
+      if(!students.length){c.innerHTML='<div class="empty"><i class="fas fa-users"></i><p>Belum ada murid</p></div>';return;}
+      c.innerHTML=students.map((s,idx)=>{
+        const st=dataHari[s.id]||'';
+        return `<div class="card"><div class="flex-center" style="margin-bottom:11px"><div class="num-circle bg-indigo-soft">${idx+1}</div><div class="student-name">${s.name}</div></div>
+          <div class="status-grid">${btn('H','Hadir',st,'green')}${btn('I','Izin',st,'blue')}${btn('S','Sakit',st,'amber')}${btn('A','Alpha',st,'red')}</div></div>`;
+        function btn(code,label,cur,col){const a=cur===code;return `<button class="status-btn ${a?'bg-'+col+'-solid active':'bg-'+col+'-soft'}" onclick="setStatus('${s.id}','${code}')">${label}</button>`;}
+      }).join('');
+    }
+    function setStatus(id,status){const tgl=document.getElementById('tanggal').value;if(!attendance[tgl])attendance[tgl]={};attendance[tgl][id]=status;renderAbsensi();}
+    function simpanAbsensi(){save();alert('Presensi berhasil disimpan!');renderNilai();}
+    document.getElementById('tanggal').addEventListener('change',renderAbsensi);
+
+    function hitungKehadiran(id){let h=0,t=0;for(const tg in attendance){if(attendance[tg][id]){t++;if(attendance[tg][id]==='H')h++;}}return t===0?100:Math.round(h/t*100);}
+    function hitungAkhir(g,k){const h=parseFloat(g.harian)||0,t=parseFloat(g.tugas)||0,u=parseFloat(g.uh)||0,a=parseFloat(g.asas)||0,s=parseFloat(g.asat)||0;return Math.round(k*.10+h*.15+t*.20+u*.20+a*.15+s*.20);}
+    function renderNilai(){
+      const c=document.getElementById('nilaiList');
+      if(!students.length){c.innerHTML='<div class="empty">Belum ada murid</div>';return;}
+      c.innerHTML=students.map((s,idx)=>{
+        const g=grades[s.id]||{harian:'',tugas:'',uh:'',asas:'',asat:'',materi:''};
+        const k=hitungKehadiran(s.id);const akhir=hitungAkhir(g,k);
+        const pred=akhir>=90?'A':akhir>=80?'B':akhir>=70?'C':akhir>=60?'D':'E';
+        const wrn=akhir>=80?'text-green':akhir>=70?'text-amber':'text-red';
+        return `<div class="card">
+          <div class="flex-between" style="margin-bottom:11px"><div class="flex-center"><div class="num-circle bg-violet-soft">${idx+1}</div><div class="student-name">${s.name}</div></div>
+          <div class="score-display"><div class="nilai ${wrn}">${akhir}</div><div class="predikat">${pred}</div></div></div>
+          <div class="nilai-grid">
+            <div><label>Nilai Harian</label><input type="number" min="0" max="100" value="${g.harian||''}" onchange="updateGrade('${s.id}','harian',this.value)"></div>
+            <div><label>Tugas</label><input type="number" min="0" max="100" value="${g.tugas||''}" onchange="updateGrade('${s.id}','tugas',this.value)"></div>
+            <div><label>UH</label><input type="number" min="0" max="100" value="${g.uh||''}" onchange="updateGrade('${s.id}','uh',this.value)"></div>
+            <div><label>ASAS</label><input type="number" min="0" max="100" value="${g.asas||''}" onchange="updateGrade('${s.id}','asas',this.value)"></div>
+            <div><label>ASAT</label><input type="number" min="0" max="100" value="${g.asat||''}" onchange="updateGrade('${s.id}','asat',this.value)"></div>
+            <div class="nilai-full"><label>Materi</label><input type="text" placeholder="Contoh: Teks Eksposisi" value="${g.materi||''}" onchange="updateGrade('${s.id}','materi',this.value)"></div>
+          </div>
+          <div class="flex-between" style="margin-top:10px"><span style="font-size:.78rem;color:#64748b">Kehadiran: <b style="color:#4f46e5">${k}%</b></span>
+          <button class="btn-reset-one" onclick="resetNilaiMurid('${s.id}')"><i class="fas fa-undo"></i> Reset</button></div>
+        </div>`;
+      }).join('');
+    }
+    function updateGrade(id,f,v){if(!grades[id])grades[id]={harian:'',tugas:'',uh:'',asas:'',asat:'',materi:''};grades[id][f]=v;renderNilai();}
+    function resetNilaiMurid(id){if(!confirm('Reset semua nilai murid ini?'))return;grades[id]={harian:'',tugas:'',uh:'',asas:'',asat:'',materi:''};save();renderNilai();}
+    function resetSemuaNilai(){if(!confirm('Yakin reset SEMUA nilai kelas ini?'))return;grades={};save();renderNilai();alert('Semua nilai berhasil direset.');}
+    function simpanNilai(){save();alert('Nilai berhasil disimpan!');}
+
+    function renderMurid(){
+      const c=document.getElementById('listMurid');
+      if(!students.length){c.innerHTML='<div class="empty"><i class="fas fa-user-plus"></i><p>Belum ada murid</p></div>';return;}
+      c.innerHTML=students.map((s,i)=>`<div class="murid-item"><div class="flex-center"><div class="num-circle bg-slate-soft">${i+1}</div><span style="font-weight:500;font-size:.88rem">${s.name}</span></div>
+        <button class="btn-delete" onclick="hapusMurid('${s.id}')"><i class="fas fa-trash-alt"></i></button></div>`).join('');
+    }
+    function tambahMurid(){const i=document.getElementById('namaBaru');const n=i.value.trim();if(!n)return alert('Nama tidak boleh kosong');students.push({id:currentKelas+'_'+Date.now(),name:n});i.value='';save();renderAll();}
+    function hapusMurid(id){if(!confirm('Yakin hapus murid ini?'))return;students=students.filter(s=>s.id!==id);delete grades[id];for(const t in attendance)delete attendance[t][id];save();renderAll();}
+
+    function renderRekap(){
+      const c=document.getElementById('rekapContent');
+      if(!students.length){c.innerHTML='<div class="empty">Belum ada data</div>';return;}
+      let total=0,cnt=0,h=0,i=0,s=0,a=0;
+      students.forEach(st=>{const g=grades[st.id]||{};const k=hitungKehadiran(st.id);const ak=hitungAkhir(g,k);if(ak>0||Object.values(g).some(v=>v!==''&&v!=null)){total+=ak;cnt++;}});
+      for(const t in attendance)for(const id in attendance[t]){const st=attendance[t][id];if(st==='H')h++;if(st==='I')i++;if(st==='S')s++;if(st==='A')a++;}
+      const rata=cnt?Math.round(total/cnt):0;
+      let html=`<div class="stat-grid"><div class="stat-card"><div class="num" style="color:#4f46e5">${students.length}</div><div class="label">Jumlah Murid</div></div>
+        <div class="stat-card"><div class="num" style="color:#7c3aed">${rata}</div><div class="label">Rata-rata Nilai</div></div></div>
+        <div class="card"><div style="font-weight:700;font-size:.88rem;margin-bottom:11px">Ringkasan Presensi</div>
+        <div class="kehadiran-grid">
+          <div class="kehadiran-item" style="background:#ecfdf5"><div class="n" style="color:#047857">${h}</div>Hadir</div>
+          <div class="kehadiran-item" style="background:#f0f9ff"><div class="n" style="color:#0369a1">${i}</div>Izin</div>
+          <div class="kehadiran-item" style="background:#fffbeb"><div class="n" style="color:#b45309">${s}</div>Sakit</div>
+          <div class="kehadiran-item" style="background:#fff1f2"><div class="n" style="color:#be123c">${a}</div>Alpha</div>
+        </div></div><div style="font-weight:700;font-size:.88rem;margin:14px 0 9px">Peringkat Nilai Akhir</div>`;
+      const rank=students.map(st=>{const g=grades[st.id]||{};const k=hitungKehadiran(st.id);return{name:st.name,akhir:hitungAkhir(g,k),kehadiran:k};}).sort((x,y)=>y.akhir-x.akhir);
+      rank.forEach((r,idx)=>{html+=`<div class="rank-item"><div class="rank-num ${idx<3?'rank-top':'rank-normal'}">${idx+1}</div>
+        <div style="flex:1;min-width:0"><div style="font-weight:600;font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${r.name}</div>
+        <div style="font-size:.68rem;color:#94a3b8">Kehadiran ${r.kehadiran}%</div></div><div style="font-weight:800;font-size:1.05rem">${r.akhir}</div></div>`;});
+      c.innerHTML=html;
+    }
+
+    function switchTab(tab){
+      document.querySelectorAll('.tab-content').forEach(el=>el.classList.remove('active'));
+      document.getElementById('tab-'+tab).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+      if(tab==='rekap')renderRekap();if(tab==='nilai')renderNilai();if(tab==='absensi')renderAbsensi();if(tab==='murid')renderMurid();
+    }
+
+    function exportExcel(){
+      let csv='No,Nama,Kehadiran %,Nilai Harian,Tugas,UH,ASAS,ASAT,Materi,Nilai Akhir\n';
+      students.forEach((s,i)=>{const g=grades[s.id]||{};const k=hitungKehadiran(s.id);const ak=hitungAkhir(g,k);
+        csv+=`${i+1},"${s.name}",${k},${g.harian||''},${g.tugas||''},${g.uh||''},${g.asas||''},${g.asat||''},"${g.materi||''}",${ak}\n`;});
+      const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'});
+      const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+      a.download=`Nilai_Bahasa_Indonesia_${currentKelas}_MAN2Tasikmalaya_${new Date().toISOString().slice(0,10)}.csv`;a.click();
+    }
+
+    // === PENGINGAT JADWAL ===
+    const JADWAL = {
+      2: [ // Selasa
+        {kelas:'X-8', mulai:'08:20', selesai:'09:40'},
+        {kelas:'X-16', mulai:'11:20', selesai:'13:10'}
+      ],
+      3: [ // Rabu
+        {kelas:'X-17', mulai:'07:00', selesai:'08:20'},
+        {kelas:'X-7', mulai:'08:20', selesai:'09:40'},
+        {kelas:'X-11', mulai:'10:40', selesai:'12:00'}
+      ],
+      4: [ // Kamis
+        {kelas:'X-10', mulai:'08:20', selesai:'09:40'},
+        {kelas:'X-9', mulai:'10:00', selesai:'11:20'}
+      ],
+      5: [ // Jumat
+        {kelas:'X-10', mulai:'07:40', selesai:'08:10'},
+        {kelas:'X-16', mulai:'08:40', selesai:'09:40'},
+        {kelas:'X-11', mulai:'10:00', selesai:'11:00'}
+      ],
+      6: [ // Sabtu
+        {kelas:'X-17', mulai:'07:00', selesai:'08:00'},
+        {kelas:'X-7', mulai:'08:00', selesai:'09:00'},
+        {kelas:'X-8', mulai:'09:00', selesai:'10:20'},
+        {kelas:'X-9', mulai:'10:20', selesai:'11:20'}
+      ]
+    };
+
+    let alarmAktif = false;
+    let notified = {};
+
+    function aktifkanAlarm(){
+      if(!('Notification' in window)){
+        alert('Browser Anda tidak mendukung notifikasi.');
+        return;
+      }
+      Notification.requestPermission().then(permission=>{
+        if(permission === 'granted'){
+          alarmAktif = true;
+          notified = {};
+          alert('Pengingat berhasil diaktifkan!\nAplikasi akan mengingatkan 5 menit sebelum jam masuk (pastikan tab tetap terbuka).');
+          new Notification('Pengingat Jadwal Aktif', {
+            body: 'Arie Sujatmika, M.Pd. - Bahasa Indonesia\nPengingat sudah aktif.',
+            icon: 'https://cdn-icons-png.flaticon.com/512/1827/1827504.png'
+          });
+          cekJadwal();
+        } else {
+          alert('Izin notifikasi ditolak. Aktifkan di pengaturan browser.');
+        }
+      });
+    }
+
+    function cekJadwal(){
+      if(!alarmAktif) return;
+      const now = new Date();
+      const hari = now.getDay(); // 0=Minggu ... 6=Sabtu
+      const jam = now.getHours().toString().padStart(2,'0') + ':' + now.getMinutes().toString().padStart(2,'0');
+
+      if(JADWAL[hari]){
+        JADWAL[hari].forEach(j => {
+          const key = hari + '-' + j.kelas + '-' + j.mulai;
+          // Hitung 5 menit sebelum
+          const [h,m] = j.mulai.split(':').map(Number);
+          let totalMenit = h*60 + m - 5;
+          if(totalMenit < 0) totalMenit += 24*60;
+          const remindH = Math.floor(totalMenit/60) % 24;
+          const remindM = totalMenit % 60;
+          const remindTime = remindH.toString().padStart(2,'0') + ':' + remindM.toString().padStart(2,'0');
+
+          if(jam === remindTime && !notified[key]){
+            notified[key] = true;
+            new Notification('⏰ Pengingat Mengajar', {
+              body: `Sebentar lagi mengajar ${j.kelas}\nJam ${j.mulai} – ${j.selesai}\nBahasa Indonesia`,
+              icon: 'https://cdn-icons-png.flaticon.com/512/1827/1827504.png',
+              requireInteraction: true
+            });
+          }
+        });
+      }
+      setTimeout(cekJadwal, 30000); // cek setiap 30 detik
+    }
+  </script>
+</body>
+</html>
